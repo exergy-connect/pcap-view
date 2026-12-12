@@ -58,6 +58,12 @@ export function decode(bytes, link) {
       ...(link === 1 ? {source: Array.from(bytes.subarray(6, 12), b => b.toString(16).padStart(2, '0')).join(':'),
         destination: Array.from(bytes.subarray(0, 6), b => b.toString(16).padStart(2, '0')).join(':')} : {})};
   }
+  if (ether === 0x8863 || ether === 0x8864) {
+    return {...result, protocol: ether === 0x8863 ? 'PPPoED' : 'PPPoES',
+      info: ether === 0x8863 ? 'PPPoE Discovery' : 'PPPoE Session', payload: bytes.subarray(p),
+      ...(link === 1 ? {source: Array.from(bytes.subarray(6, 12), b => b.toString(16).padStart(2, '0')).join(':'),
+        destination: Array.from(bytes.subarray(0, 6), b => b.toString(16).padStart(2, '0')).join(':')} : {})};
+  }
   if (ether === 0x0806) {
     const payload = bytes.subarray(p), arp = dissectArp(payload);
     return {...result, protocol: 'ARP', info: 'Address resolution', payload,
