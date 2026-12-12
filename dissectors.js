@@ -8,6 +8,7 @@ import http from './dissectors/http.js';
 import arp from './dissectors/arp.js';
 import lldp from './dissectors/lldp.js';
 import lacp from './dissectors/lacp.js';
+import pppoe from './dissectors/pppoe.js';
 import mrc from './dissectors/mrc.js';
 import roce from './dissectors/roce.js';
 import uet from './dissectors/uet.js';
@@ -21,6 +22,7 @@ import tcp from './dissectors/tcp.js';
 import udp from './dissectors/udp.js';
 import mpls from './dissectors/mpls.js';
 import bfd from './dissectors/bfd.js';
+import radius from './dissectors/radius.js';
 import {transportBytes} from './dissectors/transport.js';
 
 const registry = new Map();
@@ -45,11 +47,13 @@ registerDissector(ipInIp);
 registerDissector(bmp);
 registerDissector(bgp);
 registerDissector(bfd);
+registerDissector(radius);
 registerDissector(vxlan);
 registerDissector(http);
 registerDissector(arp);
 registerDissector(lldp);
 registerDissector(lacp);
+registerDissector(pppoe);
 registerDissector(mrc);
 registerDissector(roce);
 registerDissector(uet);
@@ -92,7 +96,7 @@ export function applyDissectors(packet, payload, dissectors, contexts = new Map(
     }
   }
   const selected = contexts.get(selectedDissector);
-  if (!payload.length && !(packet.protocol === 'UDP' && [3784, 3785, 4784, 4793].includes(packet.dport)) && !['MPLS', 'ARP', 'LLDP', 'LACP', 'RoCE', 'UET', 'Falcon', 'OSPF', 'IS-IS', 'ESIS', 'Ethernet-in-IP', 'ICMP', 'ICMPv6', 'IPv4-in-IP', 'IPv6-in-IP', 'ESP', 'SCTP', 'GRE', 'PIM', 'VRRP', 'IGMP'].includes(packet.protocol) && !(selected?.flushOnFin && (packet.flags & 1))) return;
+  if (!payload.length && !(packet.protocol === 'UDP' && [3784, 3785, 4784, 4793].includes(packet.dport)) && !['MPLS', 'ARP', 'LLDP', 'LACP', 'PPPoED', 'PPPoES', 'RoCE', 'UET', 'Falcon', 'OSPF', 'IS-IS', 'ESIS', 'Ethernet-in-IP', 'ICMP', 'ICMPv6', 'IPv4-in-IP', 'IPv6-in-IP', 'ESP', 'SCTP', 'GRE', 'PIM', 'VRRP', 'IGMP'].includes(packet.protocol) && !(selected?.flushOnFin && (packet.flags & 1))) return;
   // Probe without mutating decoder state. Higher confidence wins; ties retain
   // the caller's order. Legacy match predicates remain low-confidence hints.
   const candidates = selected && dissectors.includes(selected)
